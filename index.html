@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Alina · Half Marathon Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c0c;
+    --surface: #111;
+    --surface2: #161616;
+    --border: #1e1e1e;
+    --border2: #252525;
+    --text: #e2e2e2;
+    --muted: #555;
+    --muted2: #3a3a3a;
+    --easy: #4ade80;
+    --long: #60a5fa;
+    --quality: #fb923c;
+    --boxing: #f472b6;
+    --cross: #a78bfa;
+    --strength: #d4a574;
+    --taper: #facc15;
+    --rest: #333;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px; line-height: 1.6; min-height: 100vh; }
+  .header { background: linear-gradient(160deg, #0c140c 0%, #0c0c0c 60%, #0c0c14 100%); border-bottom: 1px solid var(--border); padding: 36px 20px 28px; text-align: center; position: relative; overflow: hidden; }
+  .header::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 40% at 50% 0%, #4ade8008 0%, transparent 70%); pointer-events: none; }
+  .header-eyebrow { font-size: 10px; letter-spacing: 4px; color: var(--muted); text-transform: uppercase; margin-bottom: 14px; }
+  .header h1 { font-family: 'DM Serif Display', serif; font-size: clamp(32px, 8vw, 56px); font-weight: 400; color: #f5f5f5; letter-spacing: -1px; line-height: 1; margin-bottom: 8px; }
+  .header-sub { color: var(--muted); font-size: 11px; letter-spacing: 1px; margin-bottom: 24px; }
+  .overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 0 20px 24px; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .overview-cell { background: var(--surface); padding: 14px 10px; text-align: center; }
+  .overview-num { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--easy); line-height: 1; margin-bottom: 4px; }
+  .overview-label { font-size: 9px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 16px; padding: 0 20px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .content { max-width: 640px; margin: 0 auto; padding: 20px 14px 40px; }
+  .phase-divider { display: flex; align-items: center; gap: 12px; margin: 24px 0 10px; }
+  .phase-divider-line { flex: 1; height: 1px; background: var(--border); }
+  .phase-divider-label { font-size: 9px; letter-spacing: 3px; color: var(--muted2); text-transform: uppercase; }
+  .week-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 8px; transition: border-color 0.2s; }
+  .week-card.open { border-color: var(--border2); }
+  .week-header { display: flex; align-items: center; gap: 14px; padding: 14px 16px; cursor: pointer; background: var(--surface); transition: background 0.15s; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .week-card.open .week-header { background: var(--surface2); }
+  .week-num { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .week-meta { flex: 1; min-width: 0; }
+  .week-title { font-family: 'DM Serif Display', serif; font-size: 16px; color: var(--text); font-weight: 400; margin-bottom: 5px; }
+  .week-bar-bg { height: 2px; background: var(--border); border-radius: 2px; }
+  .week-bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+  .week-pct { font-size: 10px; color: var(--muted2); min-width: 28px; text-align: right; }
+  .week-chevron { color: var(--muted2); font-size: 14px; transition: transform 0.2s; flex-shrink: 0; }
+  .week-card.open .week-chevron { transform: rotate(180deg); }
+  .week-body { display: none; border-top: 1px solid var(--border); background: #0e0e0e; }
+  .week-card.open .week-body { display: block; }
+  .week-summary { padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px; font-style: italic; line-height: 1.6; }
+  .day-row { display: flex; align-items: flex-start; padding: 13px 16px; gap: 12px; border-bottom: 1px solid #131313; cursor: pointer; transition: background 0.1s; -webkit-tap-highlight-color: transparent; }
+  .day-row:last-child { border-bottom: none; }
+  .day-row:active { background: #151515; }
+  .day-row.done { opacity: 0.35; }
+  .day-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; min-width: 28px; padding-top: 3px; text-transform: uppercase; }
+  .day-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; transition: background 0.2s; }
+  .day-content { flex: 1; min-width: 0; }
+  .day-session { font-size: 13px; color: var(--text); margin-bottom: 3px; }
+  .day-row.done .day-session { text-decoration: line-through; color: var(--muted); }
+  .day-detail { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .day-tag { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; min-width: 52px; text-align: right; padding-top: 3px; flex-shrink: 0; }
+  .day-check { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border2); flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; font-size: 10px; transition: all 0.15s; }
+  .day-row.done .day-check { background: var(--border2); border-color: var(--border2); color: var(--muted); }
+  .notes-box { margin: 16px 0 0; padding: 18px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .notes-title { font-size: 9px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 12px; }
+  .notes-list { list-style: none; }
+  .notes-list li { font-size: 11px; color: #4a4a4a; padding: 5px 0; border-bottom: 1px solid var(--border); padding-left: 14px; position: relative; line-height: 1.5; }
+  .notes-list li:last-child { border-bottom: none; }
+  .notes-list li::before { content: '—'; position: absolute; left: 0; color: var(--muted2); }
+  .race-banner { margin: 24px 0 0; padding: 20px 16px; border: 1px solid #3a1a1a; border-radius: 8px; background: linear-gradient(135deg, #1a0a0a, #0c0c0c); text-align: center; }
+  .race-banner-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: #f5f5f5; margin-bottom: 4px; }
+  .race-banner-sub { font-size: 10px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; }
+  .flag { display: inline-block; font-size: 9px; letter-spacing: 1px; padding: 2px 7px; border-radius: 3px; margin-left: 8px; vertical-align: middle; text-transform: uppercase; }
+  .flag-festival { background: #2d1a4a; color: #a78bfa; }
+  .flag-vacation { background: #0d2233; color: #60a5fa; }
+  .flag-cutback  { background: #1a2d1a; color: #4ade80; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-eyebrow">Alina · Half Marathon Training</div>
+  <h1>Sept 6, 2025</h1>
+  <div class="header-sub">13 weeks · 3 runs/week · boxing Tuesdays · long run Sundays</div>
+  <div class="overview" id="overview">
+    <div class="overview-cell"><div class="overview-num" id="ov-weeks">0</div><div class="overview-label">Weeks done</div></div>
+    <div class="overview-cell"><div class="overview-num" id="ov-sessions">0</div><div class="overview-label">Sessions done</div></div>
+    <div class="overview-cell"><div class="overview-num" id="ov-pct">0%</div><div class="overview-label">Complete</div></div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div>Long run</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4ade80"></div>Easy run</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fb923c"></div>Quality</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f472b6"></div>Boxing</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Cross-train</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#d4a574"></div>Strength</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#facc15"></div>Taper</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#333"></div>Rest</div>
+  </div>
+</div>
+<div class="content" id="content"></div>
+<script>
+const TYPE_COLOR = { rest:'#333', easy:'#4ade80', long:'#60a5fa', quality:'#fb923c', boxing:'#f472b6', cross:'#a78bfa', strength:'#d4a574', taper:'#facc15' };
+const PHASE_COLOR = { 'Base':'#1a4a2e', 'Build':'#5c3800', 'Peak':'#1a3a6e', 'Taper':'#3a1a5c', 'Race Week':'#5c1a1a' };
+const weeks = [
+  { week:1, phase:'Base', label:'Settle In', flag:'', summary:'Get into rhythm. Everything should feel comfortable — you\'re not testing yourself yet.', days:[
+    {day:'Mon',type:'rest',session:'Rest',detail:'Legs recover from Sunday\'s long run. Non-negotiable.'},
+    {day:'Tue',type:'boxing',session:'Boxing class',detail:'Hard effort — counts as your quality session this week. No run needed.'},
+    {day:'Wed',type:'easy',session:'Easy run 7km',detail:'Conversational pace. If you can\'t speak in sentences, slow down.'},
+    {day:'Thu',type:'cross',session:'Bouldering AM + optional easy eve',detail:'Morning boulder is fine. Short 5km easy run in the evening works if legs feel good.'},
+    {day:'Fri',type:'strength',session:'Home strength AM',detail:'Squats, lunges, single-leg deadlifts, glute bridges, core. 20–30 min.'},
+    {day:'Sat',type:'cross',session:'Cycling or skating',detail:'Easy effort, 45–60 min. Keeps legs moving without adding run stress.'},
+    {day:'Sun',type:'long',session:'Long run 15km',detail:'Your current comfortable distance. Notice how you feel at 12km onward.'},
+  ]},
+  { week:2, phase:'Base', label:'First Push', flag:'festival', summary:'Festival June 18–20 falls in this week. Skip runs on those days — get your long run in the Sunday before (June 15) if possible, or the Sunday after.', days:[
+    {day:'Mon',type:'rest',session:'Rest',detail:'Full rest.'},
+    {day:'Tue',type:'boxing',session:'Boxing class',detail:'Quality effort for the week.'},
+    {day:'Wed',type:'easy',session:'Easy run 7km',detail:'Keep it genuinely easy. Aerobic base building, not fitness testing.'},
+    {day:'Thu',type:'cross',session:'Bouldering AM',detail:'Upper body and grip focus. Good contrast to running load.'},
+    {day:'Fri',type:'easy',session:'Easy run 6km or rest',detail:'4-run week option: add this. Otherwise skip and rest.'},
+    {day:'Sat',type:'cross',session:'Cycling or skating',detail:'Easy active recovery, 45–60 min.'},
+    {day:'Sun',type:'long',session:'Long run 16km',detail:'+1km from last week. The extra km should feel like a natural extension, not a grind.'},
+  ]},
+  { week:3, phase:'Base', label:'Quality Intro', flag:'', summary:'First proper quality run this week — a tempo. Boxing still counts as quality if it lands the same week, so don\'t double up.', days:[
+    {day:'Mon',type:'rest',session:'Rest',detail:'Rest after long run.'},
+    {day:'Tue',type:'boxing',session:'Boxing class',detail:'If boxing is happening: this is your quality for the week. Skip Wednesday tempo.'},
+    {day:'Wed',type:'quality',session:'Tempo run 5km',detail:'Comfortably hard — you can say a few words but not hold a conversation. Skip if you boxed Tuesday.'},
+    {day:'Thu',type:'cross',session:'Bouldering AM',detail:'Good recovery activity post-tempo. Keep it technical, not exhausting.'},
+    {day:'Fri',type:'strength',session:'Home strength AM',detail:'Single-leg stability: Bulgarian split squats, step-ups, calf raises.'},
+    {day:'Sat',type:'cross',session:'Cycling or skating',detail:'Easy 45–60 min.'},
+    {day:'Sun',type:'long',session:'Long run 17km',detail:'New distance for you. Run the first 12km like it\'s a warm-up. Eat something 2hrs before.'},
+  ]},
+  { week:4, phase:'Build', label:'Cutback Week', flag:'cutback vacation', summary:'Cutback week + vacation July 2–5 lands here — perfect timing. Low volume is the plan anyway. Walk a lot, don\'t stress running. Protect Sunday\'s long run if you can.', days:[
+    {day:'Mon',type:'rest',session:'Rest',detail:'Rest.'},
+    {day:'Tue',type:'boxing',session:'Boxing class',detail:'Normal class, normal effort.'},
+    {day:'Wed',type:'easy',session:'Easy run 6km',detail:'Short and easy. No tempo this week.'},
+    {day:'Thu',type:'cross',session:'Bouldering AM',detail:'Fun session — no performance pressure.'},
+    {day:'Fri',type:'rest',session:'Rest or light skating',detail:'Extra rest this week is the point.'},
+    {day:'Sat',type:'cross',session:'Cycling',detail:'Easy 30–40 min only.'},
+    {day:'Sun',type:'long',session:'Long run 13km',detail:'Back to a comfortable distance. Should feel almost easy. Note how your body feels.'},
+  ]},
+  { week:5, phase:'Build', label:'Load Up', flag:'', summary:'Refreshed from cutback week — now push. This is where real adaptation happens.', days:[
+    {day:'Mon',type:'rest',session:'Rest',detail:'Rest after long run.'},
+    {day:'Tue',type:'boxing',session:'Boxing class',detail:'Quality session for the week.'},
+    {day:'Wed',type:'easy',session:'Easy run 8km',detail:'Comfortable pace. You should finish feeling like you could have gone further.'},
+    {day:'Thu',type:'cross',session:'Bouldering AM + easy run PM',detail:'Morning climb, evening easy 5–6km. Good double day if energy allows.'},
+    {day:'Fri',type:'quality',session:'Tempo run 6km',detail:'Only add if boxing wasn\'t your quality this week. Comfortably hard effort.'},
+    {day:'Sat',type:'cross',session:'Cycling or skating',detail:'Easy active recovery.'},
+    {day:'Sun',type:'long',session:'Long run 17km',detail:'Repeat of week 3\'s distance but you\'ll feel stronger. Trust the process.'},
+  ]},
+  { week:6, phase:'Build', label:'New Ground', flag:'vacation', summary:'Vacation July 16–18 lands here. Either run 18km the Sunday before you leave (July 13), or push it to the Sunday after you\'re back. Don\'t run 18km straight off a holiday.', days:[
+    {day:'Mon',type:'rest',session:'Rest',detail:'Protect Monday rest now that long runs are getting long.'},
+    {day:'Tue',type:'boxing',session:'Boxing class',detail:'Quality effort.'},
+    {day:'Wed',type:'easy',session:'Easy run 8km',detail:'Easy. Resist tempo urge.'},
+    {day:'Thu',type:'cross',session:'Bouldering AM',detail:'Upper body work that doesn\'t tax your legs ahead of the long run.'},
+    {day:'Fri',type:'strength',session:'Home strength AM',detail:'Light session — legs only, low volume. Nothing that leaves you sore for Sunday.'},
+    {day:'Sat',type:'rest',session:'Rest or very easy cycling',detail:'Save legs for 18km tomorrow. Seriously.'},
+    {day:'Sun',type:'long',session:'Long run 18km',detail:'Take a gel at 10km. Run 13km easy, last 5km at whatever pace feels natural.'},
+  ]},
+  { week:7, phase:'Build', label:'Intervals Week', flag:'', summary:'Swap tempo for intervals this week — they build speed endurance you\'ll need in the second half of the race.', days:[
+    {day:'Mon',type:'rest',session:'Rest',detail:'Rest.'},
+    {day:'Tue',type:'boxing',session:'Boxing class',detail:'Hard effort. If you also want intervals this week, do them Thursday instead.'},
+    {day:'Wed',type:'easy',session:'Easy run 8km',detail:'Easy recovery run.'},
+    {day:'Thu',type:'quality',session:'Intervals: 6×800m',detail:'Warm up 1km, then 6 reps of 800m at hard effort with 90 sec rest between. Cool down 1km. Total ~9km.'},
+    {day:'Fri',type:'cross',session:'Bouldering AM',detail:'After intervals yesterday, climbing is a great contrast. Keep it fun.'},
+    {day:'Sat',type:'cross',session:'Cycling',detail:'Easy 45 min. Flush out the legs.'},
+    {day:'Sun',type:'long',session:'Long run 18km',detail:'Same as week 6. You\'ll notice it feels more manageable. That\'s the adaptation.'},
+  ]},
+  { week:8, phase:'Peak', label:'Second Cutback', flag:'cutback', summary:'Planned drop again. You\'re not losing fitness — you\'re consolidating it. Use the extra energy to sleep more.', days:[
+    {day:'Mon',type:'rest',session:'Rest',detail:'Rest.'},
+    {day:'Tue',type:'boxing',session:'Boxing class',detail:'Normal class.'},
+    {day:'Wed',type:'easy',session:'Easy run 6km',detail:'Short and easy.'},
+    {day:'Thu',type:'cross',session:'Bouldering AM',detail:'Easy session.'},
+    {day:'Fri',type:'rest',session:'Rest',detail:'Extra rest. Read, sleep, eat well.'},
+    {day:'Sat',type:'cross',session:'Easy cycling or skating',detail:'30–40 min easy only.'},
+    {day:'Sun',type:'long',session:'Long run 14km',detail:'Comfortable, easy effort. Notice how good your legs feel.'},
+  ]},
+  { week:9, phase:'Peak', label:'Peak Week', flag:'', summary:'Your biggest week. 19km is race-simulation distance. After this, you know you can do it.', days:[
+    {day:'Mon',type:'rest',session:'Rest',detail:'Rest. Peak week starts tomorrow, not today.'},
+    {day:'Tue',type:'boxing',session:'Boxing class',detail:'Quality for the week.'},
+    {day:'Wed',type:'easy',session:'Easy run 9km',detail:'Longer easy run — purely aerobic, nothing hard.'},
+    {day:'Thu',type:'cross',session:'Bouldering AM only',detail:'No evening run. Save legs for the coming days.'},
+    {day:'Fri',type:'quality',session:'Tempo 7km',detail:'Only if boxing wasn\'t quality this week. Hard but controlled effort.'},
+    {day:'Sat',type:'rest',session:'Rest or very light skating',detail:'Legs need to be ready for 19km. Full rest preferred.'},
+    {day:'Sun',type:'long',session:'Long run 19km',detail:'Your longest run. Fuel at 10km and 15km. Run the first half very conservatively. This is your proof of concept.'},
+  ]},
+  { week:10, phase:'Taper', label:'Taper Begins', flag:'', summary:'Taper starts now. You may feel sluggish or restless — this is normal and called taper madness. Trust it.', days:[
+    {day:'Mon',type:'rest',session:'Rest',detail:'Your body is converting training into race-readiness.'},
+    {day:'Tue',type:'boxing',session:'Boxing class (lighter)',detail:'Go, but don\'t go all out. 70% effort.'},
+    {day:'Wed',type:'easy',session:'Easy run 7km',detail:'Easy pace. No heroics.'},
+    {day:'Thu',type:'cross',session:'Bouldering AM (easy)',detail:'Technical focus, nothing that wrecks your hands.'},
+    {day:'Fri',type:'rest',session:'Rest',detail:'Rest.'},
+    {day:'Sat',type:'cross',session:'Easy cycling',detail:'30 min easy. Just keep legs moving.'},
+    {day:'Sun',type:'taper',session:'Long run 15km',detail:'Back to week 1 distance. Should feel almost short. Run easy, no racing.'},
+  ]},
+  { week:11, phase:'Taper', label:'Deep Taper', flag:'', summary:'Volume drops significantly. Legs will start to feel fresh and springy — resist the urge to do more.', days:[
+    {day:'Mon',type:'rest',session:'Rest',detail:'Rest.'},
+    {day:'Tue',type:'boxing',session:'Boxing class (light)',detail:'Show up, don\'t push hard. You\'re just moving.'},
+    {day:'Wed',type:'easy',session:'Easy run 5km',detail:'Short and easy. Just keep the legs turning over.'},
+    {day:'Thu',type:'cross',session:'Light bouldering or rest',detail:'Optional. If you boulder, keep it easy and stop early.'},
+    {day:'Fri',type:'rest',session:'Rest',detail:'Rest and sleep.'},
+    {day:'Sat',type:'easy',session:'Easy run 4km or skating',detail:'Stay light. 20–30 min of gentle movement.'},
+    {day:'Sun',type:'taper',session:'Long run 11km',detail:'Last long run. Easy pace. Run the last 2km at race pace to remind your legs what it feels like.'},
+  ]},
+  { week:12, phase:'Race Week', label:'Race Week 🎯', flag:'', summary:'Race is Saturday September 6. Keep moving but don\'t do anything new. Sleep, eat, hydrate. Trust your training.', days:[
+    {day:'Mon',type:'rest',session:'Rest',detail:'Do nothing strenuous.'},
+    {day:'Tue',type:'easy',session:'Easy run 4km',detail:'4km easy. Keeps legs from feeling stiff. No boxing this week.'},
+    {day:'Wed',type:'easy',session:'Easy run 3km + strides',detail:'3km easy then 4×100m strides (short fast bursts) to wake up race-pace legs.'},
+    {day:'Thu',type:'rest',session:'Rest',detail:'Rest. Prepare kit, plan race day logistics.'},
+    {day:'Fri',type:'rest',session:'Rest',detail:'Rest. Light walk only. Eat well, hydrate, sleep early.'},
+    {day:'Sat',type:'long',session:'🏁 RACE DAY — Half Marathon',detail:'Start slower than you think you should. The race begins at 15km. You\'ve done the work.'},
+    {day:'Sun',type:'rest',session:'Rest & celebrate',detail:'You did it. Easy walk, good food, proud of yourself.'},
+  ]},
+];
+let completed = {};
+function save() { try { localStorage.setItem('hm_plan', JSON.stringify(completed)); } catch(e){} }
+function load() { try { const d = localStorage.getItem('hm_plan'); if (d) completed = JSON.parse(d); } catch(e){} }
+function totalSessions() { return weeks.reduce((a, w) => a + w.days.length, 0); }
+function doneSessions() { return Object.values(completed).filter(Boolean).length; }
+function weeksDone() { return weeks.filter((w, wi) => w.days.every((_, di) => completed[`${wi}-${di}`])).length; }
+function updateOverview() { const total = totalSessions(); const done = doneSessions(); document.getElementById('ov-weeks').textContent = weeksDone(); document.getElementById('ov-sessions').textContent = done; document.getElementById('ov-pct').textContent = Math.round(done / total * 100) + '%'; }
+function toggleDay(wi, di) { const key = `${wi}-${di}`; completed[key] = !completed[key]; save(); const row = document.querySelector(`[data-wi="${wi}"][data-di="${di}"]`); if (row) { row.classList.toggle('done', completed[key]); const check = row.querySelector('.day-check'); if (check) check.textContent = completed[key] ? '✓' : ''; } updateWeekBar(wi); updateOverview(); }
+function updateWeekBar(wi) { const week = weeks[wi]; const done = week.days.filter((_, di) => completed[`${wi}-${di}`]).length; const pct = Math.round(done / week.days.length * 100); const fill = document.querySelector(`[data-bar="${wi}"]`); const pctEl = document.querySelector(`[data-pct="${wi}"]`); if (fill) fill.style.width = pct + '%'; if (pctEl) pctEl.textContent = pct > 0 ? pct + '%' : ''; }
+function toggleWeek(wi) { const card = document.querySelector(`[data-card="${wi}"]`); if (!card) return; card.classList.toggle('open'); }
+function flagHTML(flagStr) { if (!flagStr) return ''; const parts = flagStr.trim().split(/\s+/); return parts.map(f => { if (f === 'festival') return '<span class="flag flag-festival">Festival</span>'; if (f === 'vacation') return '<span class="flag flag-vacation">Vacation</span>'; if (f === 'cutback') return '<span class="flag flag-cutback">Cutback</span>'; return ''; }).join(''); }
+function render() {
+  const content = document.getElementById('content');
+  let html = '';
+  let lastPhase = '';
+  weeks.forEach((week, wi) => {
+    if (week.phase !== lastPhase) { lastPhase = week.phase; html += `<div class="phase-divider"><div class="phase-divider-line"></div><div class="phase-divider-label">${week.phase}</div><div class="phase-divider-line"></div></div>`; }
+    const phaseColor = PHASE_COLOR[week.phase] || '#333';
+    html += `<div class="week-card" data-card="${wi}"><div class="week-header" onclick="toggleWeek(${wi})"><div class="week-num" style="border-color:${phaseColor}">${week.week}</div><div class="week-meta"><div class="week-title">${week.label}${flagHTML(week.flag)}</div><div class="week-bar-bg"><div class="week-bar-fill" data-bar="${wi}" style="background:${phaseColor};width:0%"></div></div></div><div class="week-pct" data-pct="${wi}"></div><div class="week-chevron">↓</div></div><div class="week-body"><div class="week-summary">${week.summary}</div>`;
+    week.days.forEach((day, di) => { const key = `${wi}-${di}`; const done = completed[key]; const color = TYPE_COLOR[day.type] || '#555'; html += `<div class="day-row${done ? ' done' : ''}" data-wi="${wi}" data-di="${di}" onclick="toggleDay(${wi},${di})"><div class="day-label">${day.day}</div><div class="day-dot" style="background:${done ? '#333' : color};box-shadow:${done ? 'none' : `0 0 5px ${color}44`}"></div><div class="day-content"><div class="day-session">${day.session}</div><div class="day-detail">${day.detail}</div></div><div class="day-tag" style="color:${done ? '#333' : color}">${day.type}</div><div class="day-check">${done ? '✓' : ''}</div></div>`; });
+    html += `</div></div>`;
+  });
+  html += `<div class="notes-box"><div class="notes-title">Key reminders</div><ul class="notes-list"><li>Easy pace = you can hold a full conversation. If you can't, slow down.</li><li>Long run day before = rest or very light only. Protect your Sundays.</li><li>Boxing counts as quality. Don't also do a tempo the same week.</li><li>Cutback weeks are not optional. They're where adaptation happens.</li><li>Fuel on runs over 14km. A gel or banana at 10km, another at 15km.</li><li>Rest days: easy cycling or skating is always fine. Keep it under an hour, easy effort.</li><li>No boxing? Replace with 5–6km tempo, a second easy run, or skip if work is brutal.</li><li>Bad sleep night (&lt;5–6hrs)? Swap run for a walk or skip entirely.</li></ul></div><div class="race-banner"><div class="race-banner-title">Half Marathon</div><div class="race-banner-sub">September 6, 2025 · You've done the work</div></div>`;
+  content.innerHTML = html;
+  weeks.forEach((_, wi) => updateWeekBar(wi));
+  updateOverview();
+}
+load();
+render();
+</script>
+</body>
+</html>
